@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Plan de Acción - IA en el Aula</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dosis:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --morado-oscuro: #3d1f4d;
+            --azul: #4a90e2;
+            --verde: #a4c639;
+            --naranja: #ff6b35;
+            --morado-claro: #b565d8;
+            --amarillo: #ffc107;
+            --bg-gris: #f5f5f5;
+        }
+
+        body {
+            font-family: 'Dosis', sans-serif;
+            background: linear-gradient(135deg, var(--bg-gris) 0%, #e8e8e8 100%);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--morado-oscuro);
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: #666;
+            font-weight: 500;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .canvas-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .canvas-box {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            border-top: 5px solid var(--azul);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .canvas-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--azul) 0%, var(--verde) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .canvas-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+        }
+
+        .canvas-box:hover::before {
+            opacity: 1;
+        }
+
+        .canvas-box:nth-child(1) { border-top-color: var(--azul); }
+        .canvas-box:nth-child(2) { border-top-color: var(--verde); }
+        .canvas-box:nth-child(3) { border-top-color: var(--naranja); }
+        .canvas-box:nth-child(4) { border-top-color: var(--morado-claro); }
+
+        .canvas-box h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--morado-oscuro);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .canvas-box .icon {
+            font-size: 1.8rem;
+        }
+
+        .canvas-box .subtitle {
+            font-size: 0.95rem;
+            color: #888;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+            font-style: italic;
+        }
+
+        .canvas-box textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: 'Dosis', sans-serif;
+            font-size: 1rem;
+            font-weight: 500;
+            resize: vertical;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .canvas-box textarea:focus {
+            outline: none;
+            border-color: var(--verde);
+            box-shadow: 0 0 0 3px rgba(164, 198, 57, 0.1);
+        }
+
+        .canvas-box textarea::placeholder {
+            color: #bbb;
+            font-style: italic;
+        }
+
+        .action-box {
+            background: linear-gradient(135deg, var(--morado-oscuro) 0%, var(--morado-claro) 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 2.5rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(61, 31, 77, 0.3);
+        }
+
+        .action-box h3 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .action-box p {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            opacity: 0.95;
+        }
+
+        .action-box input {
+            width: 100%;
+            max-width: 600px;
+            padding: 1rem;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Dosis', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .action-box input:focus {
+            outline: 3px solid var(--amarillo);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Dosis', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-download {
+            background: var(--verde);
+            color: white;
+        }
+
+        .btn-download:hover {
+            background: #93b330;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(164, 198, 57, 0.3);
+        }
+
+        .btn-clear {
+            background: white;
+            color: var(--morado-oscuro);
+            border: 2px solid white;
+        }
+
+        .btn-clear:hover {
+            background: transparent;
+            color: white;
+        }
+
+        .info-box {
+            background: var(--amarillo);
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--morado-oscuro);
+        }
+
+        @media (max-width: 768px) {
+            .canvas-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .canvas-box {
+                padding: 1.5rem;
+            }
+
+            .action-box {
+                padding: 2rem 1.5rem;
+            }
+        }
+
+        /* Animación de entrada */
+        .canvas-box, .action-box {
+            animation: fadeInUp 0.6s ease backwards;
+        }
+
+        .canvas-box:nth-child(1) { animation-delay: 0.1s; }
+        .canvas-box:nth-child(2) { animation-delay: 0.2s; }
+        .canvas-box:nth-child(3) { animation-delay: 0.3s; }
+        .canvas-box:nth-child(4) { animation-delay: 0.4s; }
+        .action-box { animation-delay: 0.5s; }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Tu Plan de Acción con IA en el Aula</h1>
+            <p>Recorrimos datos sobre nuestros estudiantes, sobre la región y sobre las incertidumbres que enfrentamos. Ahora te invitamos a construir tu propio plan de acción anclado en tu realidad.</p>
+        </div>
+
+        <div class="canvas-grid">
+            <div class="canvas-box">
+                <h3><span class="icon">📍</span> Mi Contexto</h3>
+                <p class="subtitle">Tu punto de partida, tu realidad</p>
+                <textarea id="contexto" placeholder="¿Tus estudiantes usan IA? ¿Para qué? ¿Tu escuela tiene políticas sobre esto? ¿Qué recursos y limitaciones tenés (conectividad, dispositivos, tiempo)?"></textarea>
+            </div>
+
+            <div class="canvas-box">
+                <h3><span class="icon">✅</span> Lo Que Ya Hago</h3>
+                <p class="subtitle">Reconocé lo que funciona</p>
+                <textarea id="ya-hago" placeholder="¿Qué conversaciones ya abriste sobre tecnología? ¿Usás herramientas digitales en tu práctica? ¿Qué ya funciona bien en relación a pensamiento crítico digital?"></textarea>
+            </div>
+
+            <div class="canvas-box">
+                <h3><span class="icon">💡</span> Lo Que Podría Hacer</h3>
+                <p class="subtitle">Posibilidades concretas</p>
+                <textarea id="podria-hacer" placeholder="Una acción pequeña que podrías incorporar en el corto plazo. Una conversación que podrías abrir con colegas. Una actividad concreta para tu materia."></textarea>
+            </div>
+
+            <div class="canvas-box">
+                <h3><span class="icon">🎯</span> Mi Próximo Paso</h3>
+                <p class="subtitle">Compromiso específico</p>
+                <textarea id="proximo-paso" placeholder="¿Cuál es la PRIMERA acción concreta que vas a tomar? ¿Cuándo? ¿Con quién?"></textarea>
+            </div>
+        </div>
+
+        <div class="action-box">
+            <h3>Guardá tu Plan de Acción</h3>
+            <p>Descargá tu plan como archivo de texto para consultarlo cuando quieras</p>
+            <div class="buttons">
+                <button class="btn btn-download" onclick="descargarPlan()">📥 Descargar Mi Plan</button>
+                <button class="btn btn-clear" onclick="limpiarCampos()">🔄 Empezar de Nuevo</button>
+            </div>
+        </div>
+
+        <div class="info-box">
+            💡 Este es tu plan personal. No hay respuestas correctas o incorrectas. Lo importante es anclar en tu realidad y pensar pasos concretos desde donde estás.
+        </div>
+    </div>
+
+    <script>
+        function descargarPlan() {
+            const contexto = document.getElementById('contexto').value;
+            const yaHago = document.getElementById('ya-hago').value;
+            const podriaHacer = document.getElementById('podria-hacer').value;
+            const proximoPaso = document.getElementById('proximo-paso').value;
+
+            if (!contexto && !yaHago && !podriaHacer && !proximoPaso) {
+                alert('Completá al menos un campo antes de descargar tu plan.');
+                return;
+            }
+
+            const contenido = `MI PLAN DE ACCIÓN CON IA EN EL AULA
+=====================================
+
+📍 MI CONTEXTO
+${contexto || '(No completado)'}
+
+✅ LO QUE YA HAGO
+${yaHago || '(No completado)'}
+
+💡 LO QUE PODRÍA HACER
+${podriaHacer || '(No completado)'}
+
+🎯 MI PRÓXIMO PASO
+${proximoPaso || '(No completado)'}
+
+=====================================
+Creado el: ${new Date().toLocaleDateString('es-AR')}
+NOOC: IA como Fenómeno Social
+`;
+
+            const blob = new Blob([contenido], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'mi-plan-accion-ia.txt';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        function limpiarCampos() {
+            if (confirm('¿Estás seguro de que querés empezar de nuevo? Se perderá todo lo que escribiste.')) {
+                document.getElementById('contexto').value = '';
+                document.getElementById('ya-hago').value = '';
+                document.getElementById('podria-hacer').value = '';
+                document.getElementById('proximo-paso').value = '';
+            }
+        }
+
+        // Guardar en localStorage mientras escribe
+        const campos = ['contexto', 'ya-hago', 'podria-hacer', 'proximo-paso'];
+        
+        campos.forEach(campo => {
+            const elemento = document.getElementById(campo);
+            
+            // Cargar contenido guardado
+            const guardado = localStorage.getItem(campo);
+            if (guardado) {
+                elemento.value = guardado;
+            }
+            
+            // Guardar mientras escribe
+            elemento.addEventListener('input', () => {
+                localStorage.setItem(campo, elemento.value);
+            });
+        });
+    </script>
+</body>
+</html>
